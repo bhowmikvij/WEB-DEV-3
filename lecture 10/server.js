@@ -1,23 +1,19 @@
-const express = require('express');
-const app = express();
-const PORT = 3000;
+const WebSocket = require("ws")
 
-app.use(express.json());
+const wsServer = new WebSocket.Server({ port: 3000 })
 
-// Updated student data array with names, sections, and courses
-const students = [
-    { rollNo: 1, name: "krishna", section: "A", course: "Computer Science" },
-    { rollNo: 2, name: "Rahul", section: "B", course: "Information Technology" },
-    { rollNo: 3, name: "Anjali", section: "A", course: "Computer Science" },
-    { rollNo: 4, name: "Amit", section: "C", course: "Data Science" },
-    { rollNo: 5, name: "Priya", section: "B", course: "Information Technology" }
-];
+wsServer.on("connection", (socket) => {
+    console.log("connected to server")
 
-////////Read Operation
-app.get("/students", (req, res) => {
-    res.json(students);
-});
+    socket.on("message", (msg) => {
+        socket.send("message:" + msg)
+    })
 
-app.listen(PORT, () => {
-    console.log("Server running on http://localhost:${PORT}");
-});
+    socket.on("error", (err) => {
+        console.log(err)
+    })
+
+    socket.on("close", () => {
+        console.log("socket disconnected")
+    })
+})
